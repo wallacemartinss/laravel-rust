@@ -1,0 +1,42 @@
+# Laravel Rust (beta) — ambiente de DEV, só para testes locais.
+# Usa a estrutura da devhub (/opt/docker): Postgres `postgres` (banco laravel_rust)
+# e Redis `redis` (DBs 6 e 7). Conexões em app/.env.
+name: laravel-rust
+
+services:
+  laravel-rust:
+    container_name: laravel-rust
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: laravel-rust-dev
+    working_dir: /workspace/app
+    # Enquanto não existir app/Cargo.toml o container só fica de pé para `docker exec`.
+    command: ["sh", "-c", "if [ -f Cargo.toml ]; then exec laravel dev; else exec sleep infinity; fi"]
+    environment:
+      SERVER_HOST: 0.0.0.0        # Laravel Rust escuta em 127.0.0.1 por padrão
+      SERVER_PORT: 8000
+      VITE_SERVER_HOST: 0.0.0.0   # lido pelo app/vite.config.ts
+    volumes:
+      - ./:/workspace
+      - cargo_registry:/usr/local/cargo/registry
+      - cargo_git:/usr/local/cargo/git
+      - cargo_build:/usr/local/cargo/build
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    ports:
+      - "127.0.0.1:8000:8000"   # app
+      - "127.0.0.1:5173:5173"   # vite
+    restart: "no"
+    networks:
+      - devhub
+
+volumes:
+  cargo_registry:
+  cargo_git:
+  cargo_build:
+
+networks:
+  devhub:
+    name: devhub
+    external: true

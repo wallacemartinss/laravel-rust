@@ -1,0 +1,6 @@
+# segredos / ambiente local
+.env
+app/.env
+# artefatos (o app/.gitignore cobre o resto)
+app/target
+app/node_modules
